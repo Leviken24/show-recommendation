@@ -1,7 +1,14 @@
 const { MongoClient } = require("mongodb");
 const fs = require("fs");
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, ".env") });
 
-const uri = "mongodb+srv://leviken24_db_user:aSwmSNITfD57DykW@cluster0.toq6wjk.mongodb.net/?appName=Cluster0"
+const uri = process.env.MONGO_URI;
+
+if (!uri) {
+  console.error("MONGO_URI must be set. Copy .env.example to .env and fill it in.");
+  process.exit(1);
+}
 
 const client = new MongoClient(uri);
 
@@ -31,8 +38,3 @@ async function importShows() {
 }
 
 importShows();
-
-
-// leviken24_db_user
-
-// zLpBdQRzYSOypHad
