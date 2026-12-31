@@ -13,7 +13,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://leviken24_db_user:aSwmSNITfD57DykW@cluster0.toq6wjk.mongodb.net/?appName=Cluster0";
+const { MONGO_URI, JWT_SECRET } = process.env;
+
+if (!MONGO_URI || !JWT_SECRET) {
+  console.error("MONGO_URI and JWT_SECRET must be set. Copy .env.example to .env and fill them in.");
+  process.exit(1);
+}
+
 const client = new MongoClient(MONGO_URI);
 
 let db;
@@ -250,14 +256,13 @@ app.post("/api/auth/login", async (req, res) => {
       });
     }
 
-    const jwtSecret = process.env.JWT_SECRET || "showRecommendationSecretKey_jwt_token_super_secure_2026";
     const token = jwt.sign(
       {
         _id: user._id,
         userId: user._id,
         email: user.email
       },
-      jwtSecret,
+      JWT_SECRET,
       { expiresIn: "7h" }
     );
 
@@ -287,8 +292,7 @@ function authenticateToken(req, res, next) {
   }
 
   try {
-    const jwtSecret = process.env.JWT_SECRET || "showRecommendationSecretKey_jwt_token_super_secure_2026";
-    const decoded = jwt.verify(token, jwtSecret);
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded;
     next();
   } catch (err) {
